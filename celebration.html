@@ -58,6 +58,40 @@
       opacity: 1;
     }
 
+    /* Music UI */
+    .music-row{
+      margin: 14px auto 6px;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      border-radius:999px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 750;
+      box-shadow: 0 10px 18px rgba(0,0,0,.12);
+      transition: transform .15s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    button:active{ transform: translateY(1px) scale(.98); }
+
+    .primary{
+      background: linear-gradient(180deg, #ff76b5, var(--accent));
+      color:white;
+    }
+    .ghost{
+      background: #ffffff;
+      color: var(--text);
+    }
+
     /* Video card */
     .side-video{
       margin: 16px auto 6px;
@@ -100,27 +134,6 @@
       flex-wrap:wrap;
     }
 
-    button{
-      border:0;
-      cursor:pointer;
-      border-radius:999px;
-      padding: 12px 18px;
-      font-size: 16px;
-      font-weight: 750;
-      box-shadow: 0 10px 18px rgba(0,0,0,.12);
-      transition: transform .15s ease;
-    }
-    button:active{ transform: translateY(1px) scale(.98); }
-
-    .primary{
-      background: linear-gradient(180deg, #ff76b5, var(--accent));
-      color:white;
-    }
-    .ghost{
-      background: #ffffff;
-      color: var(--text);
-    }
-
     /* Floating hearts */
     .heart{
       position:absolute;
@@ -146,18 +159,12 @@
       pointer-events:none;
       z-index: 2;
     }
-
-    /* Music button */
-    #startMusic{
-      margin-top: 14px;
-      display: none;
-    }
   </style>
 </head>
 <body>
 
-  <!-- 🎵 Background music -->
-  <audio id="bg-music" loop>
+  <!-- 🎵 Background music (no autoplay) -->
+  <audio id="bg-music" loop preload="auto">
     <source src="music.mp3" type="audio/mpeg">
   </audio>
 
@@ -169,8 +176,10 @@
     <p class="big">Valentine + boba date = confirmed 🧋💖</p>
     <p>Can’t wait to celebrate with you. You’re my favorite person. ✨</p>
 
-    <!-- fallback music button -->
-    <button class="primary" id="startMusic">🎵 Tap to start music</button>
+    <!-- ✅ Method 2: Music toggle button -->
+    <div class="music-row">
+      <button class="primary" id="musicToggle" type="button">🎵 Play music</button>
+    </div>
 
     <div class="side-video">
       <video autoplay muted loop playsinline>
@@ -180,39 +189,30 @@
     </div>
 
     <div class="cta">
-      <button class="primary" id="moreConfetti">More confetti!</button>
-      <button class="ghost" id="back">Back</button>
+      <button class="primary" id="moreConfetti" type="button">More confetti!</button>
+      <button class="ghost" id="back" type="button">Back</button>
     </div>
   </div>
 
   <script>
-    /* 🎵 Music autoplay with fallback */
+    /* ✅ Method 2: Toggle music with a button (reliable everywhere) */
     const music = document.getElementById("bg-music");
-    const startBtn = document.getElementById("startMusic");
+    const musicToggle = document.getElementById("musicToggle");
 
-    function tryPlayMusic(){
-      music.volume = 0.4;
-      return music.play();
-    }
+    music.volume = 0.4;
 
-    window.addEventListener("load", async () => {
+    musicToggle.addEventListener("click", async () => {
       try {
-        await tryPlayMusic();
-      } catch {
-        startBtn.style.display = "inline-flex";
-
-        const unlock = async () => {
-          try {
-            await tryPlayMusic();
-            startBtn.style.display = "none";
-            document.removeEventListener("click", unlock);
-            document.removeEventListener("touchstart", unlock);
-          } catch {}
-        };
-
-        startBtn.addEventListener("click", unlock);
-        document.addEventListener("click", unlock, { once: true });
-        document.addEventListener("touchstart", unlock, { once: true });
+        if (music.paused) {
+          await music.play();
+          musicToggle.textContent = "⏸ Pause music";
+        } else {
+          music.pause();
+          musicToggle.textContent = "🎵 Play music";
+        }
+      } catch (e) {
+        // If play fails, it's almost always a browser policy or file path issue.
+        musicToggle.textContent = "⚠️ Tap again to play";
       }
     });
 
